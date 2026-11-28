@@ -1,0 +1,16 @@
+# This repo lives inside the game folder: ignore everything except the loadout MCP files.
+/*
+!/.gitignore
+!/README.md
+!/.mcp.json
+!/loadout_mcp/
+/loadout_mcp/*
+!/loadout_mcp/server.js
+!/loadout_mcp/package.json
+!/loadout_mcp/package-lock.json
+!/reframework/
+/reframework/*
+!/reframework/autorun/
+/reframework/autorun/*
+!/reframework/autorun/loadout_bridge.lua
+!/reframework/autorun/loadout_probe.lua

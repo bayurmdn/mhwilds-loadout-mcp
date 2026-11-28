@@ -1,0 +1,12 @@
+{
+  "name": "mhwilds-loadout-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for building Monster Hunter Wilds equipment loadouts via the loadout_bridge.lua REFramework script",
+  "type": "module",
+  "main": "server.js",
+  "private": true,
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.0",
+    "zod": "^3.25.0"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mhwilds-loadouts": {
+      "command": "node",
+      "args": ["C:\\Program Files (x86)\\Steam\\steamapps\\common\\MonsterHunterWilds\\loadout_mcp\\server.js"]
+    }
+  }
+}
