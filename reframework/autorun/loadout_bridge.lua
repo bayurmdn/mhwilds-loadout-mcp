@@ -2,8 +2,9 @@
 -- Bridge between the "mhwilds-loadouts" MCP server and Monster Hunter Wilds.
 --
 --  * EXPORT (read-only): writes reframework/data/loadout_bridge_inventory.json with
---    your equipment box and all 140 equipment loadouts. Runs once after your save
---    loads, after every apply, and from the "Export now" button.
+--    your equipment box and all 140 equipment loadouts. Runs each time a hunter
+--    is loaded, after every apply, and from the "Export now" button. Nothing is
+--    exported or applied while no hunter is loaded (title screen).
 --  * APPLY: reads reframework/data/loadout_bridge_pending.json and changes loadout
 --    slots ONLY when you click "Apply pending". Each touched slot is snapshotted
 --    first; "Undo last apply" restores them. Result -> loadout_bridge_result.json
@@ -33,7 +34,9 @@ local WEAPON_TYPE = { [0] = "Great Sword", [1] = "Sword and Shield", [2] = "Dual
 local status = "idle"
 local last_applied_id = nil
 local undo_stack = nil -- { {slot=, snap=cEquipMyset}, ... }
-local exported_once = false
+local undo_owner = nil -- HunterId the undo snapshots were taken from
+local exported_hunter = nil -- HunterId of the last auto export; nil while no hunter is loaded
+local hunter_checked_at = -10
 local pending_cache, pending_checked_at = nil, -10
 
 ---------------------------------------------------------------------------
@@ -186,6 +189,17 @@ local function get_save()
     local mgr = sdk.get_managed_singleton("app.SaveDataManager")
     if not mgr then return nil end
     return safe(mgr.call, mgr, "getCurrentUserSaveData()")
+end
+
+-- At the title screen the game already returns a blank save (empty box, empty
+-- loadouts) whose HunterId is only dashes. Returns nil until a real hunter is loaded.
+local function loaded_hunter(save)
+    if not save then return nil end
+    local id = safe(function() return save.HunterId end) or safe(save.get_field, save, "HunterId")
+    if id == nil then return nil end
+    id = tostring(id)
+    if id:match("^[%-%s]*$") then return nil end
+    return id
 end
 
 ---------------------------------------------------------------------------
@@ -552,7 +566,8 @@ end
 
 local function export_inventory(reason)
     local save = get_save()
-    if not save then status = "Export: no save loaded"; return false end
+    -- never overwrite a good export with the title screen's blank save
+    if not loaded_hunter(save) then status = "Export: no hunter loaded"; return false end
     pcall(build_catalog)
     local box = save._Equip._EquipBox
     local items, by_index = {}, {}
@@ -886,7 +901,7 @@ local function apply_pending()
         status = "Pending batch " .. tostring(pending.id) .. " was already applied"; return
     end
     local save = get_save()
-    if not save then status = "Apply: no save loaded"; return end
+    if not loaded_hunter(save) then status = "Apply: no hunter loaded"; return end
     local list = myset_list(save)
     local touched = {}
     local results = {}
@@ -901,6 +916,7 @@ local function apply_pending()
         end
     end
     undo_stack = {}
+    undo_owner = loaded_hunter(save)
     for s, snap in pairs(touched) do
         if s == "__wishlist" then table.insert(undo_stack, { wishlist = snap })
         else table.insert(undo_stack, { slot = s, snap = snap }) end
@@ -919,7 +935,7 @@ end
 local function undo_last()
     if not undo_stack or #undo_stack == 0 then status = "Nothing to undo"; return end
     local save = get_save()
-    if not save then status = "Undo: no save loaded"; return end
+    if not loaded_hunter(save) then status = "Undo: no hunter loaded"; return end
     local list = myset_list(save)
     for _, u in ipairs(undo_stack) do
         if u.wishlist then
@@ -954,19 +970,28 @@ local function refresh_pending()
     return pending_cache
 end
 
+local current_hunter = nil
+
 re.on_frame(function()
-    local save = nil
-    if not exported_once then
-        save = get_save()
-        if save and save._Equip and count(save._Equip._EquipBox) > 0 then
-            exported_once = true
-            local ok, err = pcall(export_inventory, "save loaded")
+    if os.clock() - hunter_checked_at > 1.0 then
+        hunter_checked_at = os.clock()
+        local save = get_save()
+        current_hunter = loaded_hunter(save)
+        if current_hunter == nil then
+            exported_hunter = nil -- back at the title screen: export again on the next load
+        elseif current_hunter ~= exported_hunter
+            and save._Equip and count(save._Equip._EquipBox) > 0 then
+            -- undo snapshots belong to the hunter they were taken from
+            if undo_owner and undo_owner ~= current_hunter then undo_stack = nil end
+            exported_hunter = current_hunter
+            local ok, err = pcall(export_inventory, "hunter loaded")
             if not ok then status = "Auto export failed: " .. tostring(err) end
             local ok2, err2 = pcall(export_catalog)
             if not ok2 then status = "Catalog export failed: " .. tostring(err2) end
+            return
         end
-        return
     end
+    if current_hunter == nil or current_hunter ~= exported_hunter then return end
     if config.auto_apply then
         local p = refresh_pending()
         if p and p.operations and p.id and p.id ~= last_applied_id then
