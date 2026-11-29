@@ -14,3 +14,8 @@
 /reframework/autorun/*
 !/reframework/autorun/loadout_bridge.lua
 !/reframework/autorun/loadout_probe.lua
+!/.claude/
+/.claude/*
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/mcpmhwilds/
