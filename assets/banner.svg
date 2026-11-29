@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <defs>
+    <linearGradient id="bbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1c2230"/>
+      <stop offset="1" stop-color="#0b0e14"/>
+    </linearGradient>
+    <radialGradient id="bglow" cx="0.22" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f5a03a" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#f5a03a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bbg)"/>
+  <rect width="1280" height="640" fill="url(#bglow)"/>
+  <svg x="90" y="140" width="360" height="360" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2230"/>
+      <stop offset="1" stop-color="#0d1017"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0" stop-color="#f5a03a" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#f5a03a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd27a"/>
+      <stop offset="0.55" stop-color="#f5a03a"/>
+      <stop offset="1" stop-color="#e2652a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+
+  <!-- crest -->
+  <path d="M256 60 L426 158 L426 354 L256 452 L86 354 L86 158 Z" fill="none" stroke="url(#amber)" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M256 92 L398 174 L398 338 L256 420 L114 338 L114 174 Z" fill="#f5a03a" fill-opacity="0.06" stroke="#f5a03a" stroke-opacity="0.35" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- bow + arrow, drawn horizontally then tilted -->
+  <g transform="translate(236 262) rotate(-40)">
+    <!-- string, drawn back to the nock -->
+    <path d="M18 -138 L-58 0 L18 138" fill="none" stroke="#e9eef7" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- bow limbs -->
+    <path d="M18 -138 C 70 -120, 96 -60, 92 -16 L 92 16 C 96 60, 70 120, 18 138" fill="none" stroke="url(#amber)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="80" y="-24" width="26" height="48" rx="8" fill="#ffd27a"/>
+    <!-- arrow shaft -->
+    <line x1="-58" y1="0" x2="150" y2="0" stroke="#e9eef7" stroke-width="9" stroke-linecap="round"/>
+    <path d="M178 0 L140 -20 L148 0 L140 20 Z" fill="#e9eef7"/>
+    <!-- fletching as connected nodes (the link to Claude) -->
+    <line x1="-58" y1="0" x2="-96" y2="-30" stroke="#ffd27a" stroke-width="5"/>
+    <line x1="-58" y1="0" x2="-96" y2="30" stroke="#ffd27a" stroke-width="5"/>
+    <line x1="-96" y1="-30" x2="-96" y2="30" stroke="#ffd27a" stroke-width="5" stroke-opacity="0.5"/>
+    <circle cx="-58" cy="0" r="11" fill="#ffd27a"/>
+    <circle cx="-96" cy="-30" r="11" fill="#f5a03a"/>
+    <circle cx="-96" cy="30" r="11" fill="#f5a03a"/>
+  </g>
+
+  <!-- loadout slots -->
+  <g transform="translate(196 372)">
+    <rect x="0" y="0" width="30" height="30" rx="7" fill="#f5a03a"/>
+    <rect x="45" y="0" width="30" height="30" rx="7" fill="#f5a03a"/>
+    <rect x="90" y="0" width="30" height="30" rx="7" fill="none" stroke="#f5a03a" stroke-width="4" stroke-dasharray="6 5"/>
+  </g>
+  </svg>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="510" y="250" font-size="30" font-weight="600" fill="#f5a03a" letter-spacing="6">MONSTER HUNTER WILDS</text>
+    <text x="506" y="335" font-size="82" font-weight="800" fill="#f3f5f9">Loadout MCP</text>
+    <text x="510" y="400" font-size="32" fill="#aab3c5">Tell Claude the build. It fills the loadout,</text>
+    <text x="510" y="444" font-size="32" fill="#aab3c5">wishlists what you're missing, and finishes it later.</text>
+  </g>
+</svg>

@@ -1,59 +1,110 @@
-# MH Wilds Loadout MCP
+<p align="center">
+  <img src="assets/banner.png" alt="Monster Hunter Wilds Loadout MCP" width="100%">
+</p>
 
-Lets Claude (via Claude Code) create Monster Hunter Wilds equipment loadouts and plan builds for you. Two parts:
+<p align="center">
+  <b>Stop building equipment loadouts one by one.</b><br>
+  Tell Claude the build you want. It fills the loadout slots, adds the gear you're missing to your Wishlist,<br>
+  and finishes the build once you've crafted it.
+</p>
 
-| Part | File | What it does |
-|---|---|---|
-| In-game bridge | `reframework/autorun/loadout_bridge.lua` | Exports your gear, loadouts and the full equipment catalog; applies queued changes |
-| MCP server | `loadout_mcp/server.js` (registered in `.mcp.json` as `mhwilds-loadouts`) | The tools Claude uses |
+<p align="center">
+  <img alt="Monster Hunter Wilds" src="https://img.shields.io/badge/Monster%20Hunter-Wilds-f5a03a">
+  <img alt="REFramework" src="https://img.shields.io/badge/REFramework-Lua-2b3240">
+  <img alt="MCP" src="https://img.shields.io/badge/MCP-server-2b3240">
+  <img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-skill-d97757">
+</p>
 
-Requires REFramework. Keep the game running with your hunter loaded while you use it.
+---
 
-## Everyday use
+## Why
 
-1. Open a Claude Code session in the game folder (approve `mhwilds-loadouts` the first time).
-2. Ask for what you want, for example:
-   - "Make 2-1 to 2-5: copy Bow Raw 50 but with each of my bows, named by element"
-   - "Rename 1-4 to Bow CL Pierce v2"
-   - "Plan a raw bow build with Weakness Exploit 5 and Agitator 5, in 3-1"
-3. Claude shows a preview and queues the change.
-4. In-game: Insert -> Script Generated UI -> **Loadout Bridge (MCP)** -> **Apply pending**
-   (or tick **Auto-apply new batches** once and skip this step).
-5. Reopen the Equipment Loadouts menu. **Undo last apply** reverts the last batch (loadouts and Wishlist).
+Monster Hunter Wilds gives you 140 equipment loadout slots, and filling them is slow: pick a slot, pick every piece,
+socket every decoration, name it, repeat. Making one set per element, or planning a build you can't craft yet, means
+doing that over and over.
 
-## Planned builds (gear you haven't crafted yet)
+This project lets you do it in plain words:
 
-- `plan_build` creates the loadout now, named `[P] <name>`: pieces you own are filled in, missing pieces are left
-  empty (a missing primary weapon uses a placeholder weapon you own), and missing pieces are added to the Wishlist.
-- Craft the pieces, then tell Claude "I crafted everything for <name>" -> `complete_plan` fills them in, applies the
-  planned decorations and removes `[P]`.
-- `list_plans` shows what's crafted vs still missing. Plans are stored in `loadout_mcp/plans.json` (not committed).
+> "Copy my *Bow Raw* set into 2-1 to 2-5, one for each of my bows, named by element."
 
-## Tools
+> "Plan a Weakness Exploit 5 + Agitator 5 bow build in 3-1. I don't have the helm or the charm yet."
 
-`loadout_status`, `list_loadouts`, `get_loadout`, `search_equipment` (owned), `list_decorations`,
-`queue_loadout_changes` (set / copy / rename), `search_catalog` (all game gear), `plan_build`, `list_plans`,
-`complete_plan`, `delete_plan`, `clear_pending`.
+> "I crafted everything for *Gore Bow*. Finish it."
 
-## Files (in `reframework/data`)
+## What it does
 
-- `loadout_bridge_inventory.json`: your equipment box, decorations and 140 loadouts (written by the game)
-- `loadout_bridge_catalog.json`: every weapon, armor piece and talisman (written by the game)
-- `loadout_bridge_pending.json`: queued changes (written by the MCP)
-- `loadout_bridge_result.json`: result of the last apply (written by the game)
-- `loadout_bridge_config.json`: auto-apply setting
+| | |
+|---|---|
+| **Batch loadouts** | Create, copy and rename many loadouts at once, with weapon, armor, talisman and decorations. |
+| **Build from anything** | Search every weapon, armor piece and talisman in the game, not just what you own: skills, slots, rarity, craftability. |
+| **Planned builds** | Gear you don't have yet is left empty, the loadout is marked `[P]`, and the missing pieces go straight to your in-game **Wishlist**. |
+| **Finish later** | Say you've crafted it. The missing pieces and their planned decorations are filled in and the `[P]` mark is removed. |
+| **Preview first** | Every change shows the resulting pieces and skill totals before anything touches the game. |
+| **Safe by design** | Uses only gear you own (nothing is spawned). You apply each batch in-game, and **Undo last apply** reverts it, Wishlist included. |
 
-## Safety notes
+## How it works
 
-- Only gear you own goes into a loadout; nothing is spawned.
-- Changes are written to the save in memory and saved by the game's normal saving.
-- Save backup from before this was built: `Documents\MHWilds_SaveBackups\2026-11-28_before_loadout_mcp`.
-- After a game update, if something breaks: re-run the probe (`loadout_probe.lua`, read-only) and have Claude adjust the bridge.
+```
+ You ──► Claude Code ──► mhwilds-loadouts MCP ──► pending batch ──► in-game bridge ──► your loadouts
+                               ▲                                        │
+                               └──── gear, loadouts, full catalog ◄─────┘
+```
+
+- **In-game bridge** ([`reframework/autorun/loadout_bridge.lua`](reframework/autorun/loadout_bridge.lua)): a REFramework
+  script. When your hunter loads it exports your equipment box, decorations, all 140 loadouts and the game's full
+  equipment catalog. It applies queued changes when you click **Apply pending**, or automatically if you turn that on.
+- **MCP server** ([`loadout_mcp/server.js`](loadout_mcp/server.js)): validates requests against your real inventory,
+  previews the result, and queues the batch for the bridge.
+- **Claude Code skill** ([`.claude/skills/mcpmhwilds`](.claude/skills/mcpmhwilds/SKILL.md)): tells Claude how to use the
+  tools, so a new chat knows the workflow right away (`/mcpmhwilds`).
 
 ## Install
 
-1. Install [REFramework](https://github.com/praydog/REFramework-nightly/releases) for Monster Hunter Wilds.
-2. Copy `reframework/autorun/loadout_bridge.lua` into the game's `reframework/autorun/` folder.
-3. Copy `loadout_mcp/` and `.mcp.json` into the game folder, then run `npm install` inside `loadout_mcp/` (needs Node 18+).
-4. Fix the path in `.mcp.json` if your game is installed somewhere else.
-5. Start the game, load your hunter (the bridge exports your gear automatically), and open Claude Code in the game folder.
+Requirements: Monster Hunter Wilds on PC, [REFramework](https://github.com/praydog/REFramework-nightly/releases),
+[Node.js](https://nodejs.org) 18+, and [Claude Code](https://claude.com/claude-code).
+
+1. Install REFramework for Monster Hunter Wilds.
+2. Copy this repo's files into the game folder (the one with `MonsterHunterWilds.exe`):
+   - `reframework/autorun/loadout_bridge.lua` → `reframework/autorun/`
+   - `loadout_mcp/`, `.mcp.json` and `.claude/` → the game folder root
+3. Run `npm install` inside `loadout_mcp/`.
+4. If the game isn't in the default Steam location, fix the path in `.mcp.json`.
+5. **Back up your save** (`Steam\userdata\<your id>\2246340`) before the first write.
+
+## Usage
+
+1. Start the game and load your hunter. The bridge exports your data automatically.
+2. Open Claude Code in the game folder (approve `mhwilds-loadouts` the first time) and ask for what you want,
+   or start with `/mcpmhwilds`.
+3. Check the preview. Then in-game press **Insert** → *Script Generated UI* → **Loadout Bridge (MCP)** → **Apply pending**
+   (or tick **Auto-apply new batches** once and skip this step).
+4. Reopen the Equipment Loadouts menu. Don't like it? **Undo last apply**.
+
+Slots are written `page-row`, e.g. `2-1` is page 2, row 1.
+
+### Tools
+
+| Tool | Purpose |
+|---|---|
+| `loadout_status` | Export age, pending batch, last result, auto-apply, plans |
+| `list_loadouts` / `get_loadout` | Your 140 slots / one loadout in full with skill totals |
+| `search_equipment` / `list_decorations` | Gear and decorations you own |
+| `search_catalog` | Every weapon, armor piece and talisman in the game |
+| `queue_loadout_changes` | Set, copy and rename loadouts in one batch |
+| `plan_build` / `list_plans` / `complete_plan` / `delete_plan` | Planned builds with the Wishlist |
+| `clear_pending` | Drop a batch that hasn't been applied |
+
+### Files the bridge writes (`reframework/data`)
+
+`loadout_bridge_inventory.json` (your gear and loadouts), `loadout_bridge_catalog.json` (all game equipment),
+`loadout_bridge_pending.json` (queued batch, written by the MCP), `loadout_bridge_result.json` (last apply result),
+`loadout_bridge_config.json` (auto-apply). Planned builds are kept in `loadout_mcp/plans.json`.
+
+## Notes
+
+- Changes are made to the save in memory and stored by the game's own saving.
+- Built by reading the game's data at runtime, so a game update can break it. `reframework/autorun/loadout_probe.lua`
+  (read-only) dumps the save structure to help fix it.
+- Offline, single-player tool. Use mods at your own risk and keep backups.
+
+This is a fan-made project, not affiliated with or endorsed by Capcom. Monster Hunter is a trademark of Capcom Co., Ltd.

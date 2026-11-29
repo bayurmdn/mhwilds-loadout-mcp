@@ -58,9 +58,7 @@ key -> Script Generated UI -> Loadout Bridge (MCP)), or automatically if **Auto-
   sockets come out empty, so pass decorations explicitly when building a set.
 - Loadout names longer than about 24 characters may be cut off in-game.
 - The title screen has a blank save; the bridge only exports once a hunter is loaded (HunterId check).
-- Changes live in the in-memory save until the game saves normally. Save backup from before the tool existed:
-  `Documents\MHWilds_SaveBackups\2026-11-28_before_loadout_mcp`.
-- User plays mostly Bow (weapon type 11).
+- Changes live in the in-memory save until the game saves normally. Suggest a save backup before big batches.
 
 ## If something breaks (e.g. after a game update)
 
@@ -69,5 +67,5 @@ key -> Script Generated UI -> Loadout Bridge (MCP)), or automatically if **Auto-
 - Field/method changes: `reframework/autorun/loadout_probe.lua` (read-only) dumps save structure via "Run probe" /
   "Run probe v2" to `reframework/data/loadout_probe*.json`. Prove any new write path with a `selftest` op (rebuild slot A
   into B, diff, restore) before real writes.
-- Code lives in git (game folder root, whitelist `.gitignore`), remote: private `github.com/bayurmdn/mhwilds-loadout-mcp`.
+- Code lives in git (game folder root, whitelist `.gitignore`), remote: `github.com/bayurmdn/mhwilds-loadout-mcp`.
   Commit/push only when the user asks.
